@@ -1,0 +1,195 @@
+<style>
+body {
+    text-align: center;
+    background-color: #eeeeee;
+    font-family: Arial;
+}
+canvas {
+    background-color: white;
+    border: 2px solid black;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 18px;
+}
+</style>
+                                        
+
+<body>
+
+                                            
+
+<button onclick="bat_dau()">Start</button>
+<button onclick="nhay()">Springen</button>
+
+<h3>Punkte: <span id="score">0</span></h3>
+
+<canvas id="hinh" width="600" height="250"></canvas>
+
+<script>
+
+// Canvas vorbereiten
+                                                 let tivi = document.getElementById("hinh");
+                                                                                        let ctx = tivi.getContext("2d");
+
+                                                                                                // Dino Eigenschaften
+                                                                                                        let dino = {
+                                                                                                                        x: 50,
+                                                                                                                                    y: 180,
+                                                                                                                                                width: 30,
+                                                                                                                                                            height: 40,
+                                                                                                                                                                        speed: 0
+                                                                                                        };
+
+                                                                                                                // Hindernis
+                                                                                                                        let cactus = {
+                                                                                                                                        x: 600,
+                                                                                                                                                    y: 190,
+                                                                                                                                                                width: 20,
+                                                                                                                                                                            height: 30
+                                                                                                                        };
+
+                                                                                                                                let gravity = 0.6;
+                                                                                                                                        let gameRunning = false;
+                                                                                                                                                let score = 0;
+
+                                                                                                                                                        // Spiel starten
+                                                                                                                                                                function bat_dau() {
+
+                                                                                                                                                                                if (gameRunning) return;
+
+                                                                                                                                                                                            gameRunning = true;
+
+                                                                                                                                                                                                        score = 0;
+                                                                                                                                                                                                                    dino.y = 180;
+                                                                                                                                                                                                                                dino.speed = 0;
+                                                                                                                                                                                                                                            cactus.x = 600;
+
+                                                                                                                                                                                                                                                        gameLoop();
+                                                                                                                                                                }
+
+                                                                                                                                                                        // Dino springen lassen
+                                                                                                                                                                                function nhay() {
+
+                                                                                                                                                                                                if (dino.y >= 180 && gameRunning) {
+                                                                                                                                                                                                                    dino.speed = -12;
+                                                                                                                                                                                                }
+                                                                                                                                                                                }
+
+                                                                                                                                                                                        // Dino zeichnen
+                                                                                                                                                                                                function drawDino() {
+
+                                                                                                                                                                                                                ctx.fillStyle = "green";
+
+                                                                                                                                                                                                                            ctx.fillRect(
+                                                                                                                                                                                                                                                dino.x,
+                                                                                                                                                                                                                                                                dino.y,
+                                                                                                                                                                                                                                                                                dino.width,
+                                                                                                                                                                                                                                                                                                dino.height
+                                                                                                                                                                                                                            );
+                                                                                                                                                                                                }
+
+                                                                                                                                                                                                        // Kaktus zeichnen
+                                                                                                                                                                                                                function drawCactus() {
+
+                                                                                                                                                                                                                                ctx.fillStyle = "red";
+
+                                                                                                                                                                                                                                            ctx.fillRect(
+                                                                                                                                                                                                                                                                cactus.x,
+                                                                                                                                                                                                                                                                                cactus.y,
+                                                                                                                                                                                                                                                                                                cactus.width,
+                                                                                                                                                                                                                                                                                                                cactus.height
+                                                                                                                                                                                                                                            );
+                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                        // Schwerkraft
+                                                                                                                                                                                                                                function updateDino() {
+
+                                                                                                                                                                                                                                                dino.speed += gravity;
+                                                                                                                                                                                                                                                            dino.y += dino.speed;
+
+                                                                                                                                                                                                                                                                        // Boden kontrollieren
+                                                                                                                                                                                                                                                                                    if (dino.y > 180) {
+                                                                                                                                                                                                                                                                                                        dino.y = 180;
+                                                                                                                                                                                                                                                                                                                        dino.speed = 0;
+                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                        // Hindernis bewegen
+                                                                                                                                                                                                                                                function updateCactus() {
+
+                                                                                                                                                                                                                                                                cactus.x -= 5;
+
+                                                                                                                                                                                                                                                                            // Hindernis kommt wieder von rechts
+                                                                                                                                                                                                                                                                                        if (cactus.x < -20) {
+
+                                                                                                                                                                                                                                                                                                            cactus.x = 600;
+                                                                                                                                                                                                                                                                                                                            score++;
+
+                                                                                                                                                                                                                                                                                                                                            document.getElementById("score").innerText = score;
+                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                        // Kollision prüfen
+                                                                                                                                                                                                                                                                function checkCollision() {
+
+                                                                                                                                                                                                                                                                                if (
+                                                                                                                                                                                                                                                                                                    dino.x < cactus.x + cactus.width &&
+                                                                                                                                                                                                                                                                                                                    dino.x + dino.width > cactus.x &&
+                                                                                                                                                                                                                                                                                                                                    dino.y < cactus.y + cactus.height &&
+                                                                                                                                                                                                                                                                                                                                                    dino.y + dino.height > cactus.y
+                                                                                                                                                                                                                                                                                ) {
+
+                                                                                                                                                                                                                                                                                                    gameRunning = false;
+
+                                                                                                                                                                                                                                                                                                                    alert("Game Over! Deine Punkte: " + score);
+                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                                        // Spiel zeichnen und aktualisieren
+                                                                                                                                                                                                                                                                                function gameLoop() {
+
+                                                                                                                                                                                                                                                                                                if (!gameRunning) return;
+
+                                                                                                                                                                                                                                                                                                            // Bildschirm löschen
+                                                                                                                                                                                                                                                                                                                        ctx.clearRect(0, 0, 600, 250);
+
+                                                                                                                                                                                                                                                                                                                                    // Boden zeichnen
+                                                                                                                                                                                                                                                                                                                                                ctx.fillStyle = "black";
+                                                                                                                                                                                                                                                                                                                                                            ctx.fillRect(0, 220, 600, 2);
+
+                                                                                                                                                                                                                                                                                                                                                                        // Funktionen aufrufen
+                                                                                                                                                                                                                                                                                                                                                                                    updateDino();
+                                                                                                                                                                                                                                                                                                                                                                                                updateCactus();
+
+                                                                                                                                                                                                                                                                                                                                                                                                            drawDino();
+                                                                                                                                                                                                                                                                                                                                                                                                                        drawCactus();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                    checkCollision();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                // Nächste Runde
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            if (gameRunning) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                requestAnimationFrame(gameLoop);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                                                        // Leertaste zum Springen
+                                                                                                                                                                                                                                                                                                document.addEventListener("keydown", function(event) {
+
+                                                                                                                                                                                                                                                                                                                if (event.code === "Space") {
+                                                                                                                                                                                                                                                                                                                                    event.preventDefault();
+                                                                                                                                                                                                                                                                                                                                                    nhay();
+                                                                                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                                                                });
+
+                                                                                                                                                                                                                                                                                                    </script>
+
+                                                                                                                                                                                                                                                                                                    </body>
+                                                                                                                                                                                                                                                                                                    </html>
+                                                                                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                            )
+                                                                                                                                                                                                }
+                    }

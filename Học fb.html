@@ -1,0 +1,18 @@
+
+<html>
+
+    <input id="chu" placeholder="story">
+    <button onclick="chao()">
+      hallo
+    </button>
+
+    <b id="ten"></b>
+</html>
+
+<script>
+function chao() {
+    let share = document.getElementById("chu").value;
+
+    document.getElementById("ten").innerHTML += '<br>'+ share + '<br>';
+}
+</script>
