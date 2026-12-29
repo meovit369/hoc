@@ -1,0 +1,131 @@
+<b id=d></b><script>onerror=(m,s,l,c,e)=>d.innerHTML+=m+'_'+s+'_'+l+'_'+c+'_'+e</script>
+<style>
+    /*css*/
+    body {
+        text-align: center;
+        background-color: #eeeeee;
+        font-family: Arial;
+    }
+
+    canvas {
+        background-color: white;
+        border: 2px solid black;
+    }
+
+    button {
+        padding: 10px 20px;
+        margin: 10px;
+        font-size: 18px;
+    }
+</style>
+
+<body><!--html-->
+    <canvas id="hinh" width="700" height="400"></canvas>
+    <!--|    |           |           |
+        |    |           |           chieu cao
+        |    |           chieu ngang
+        |    de dat ten cho khoi xay dung
+        hinh va do dai rong
+-->
+    <button onclick="bat_dau()">bat dau</button>
+    <button onclick="nhay()">nhay</button>
+    diem: <span id="score">0</span>
+</body>
+<script>//js-javascript
+    let tivi = document.getElementById("hinh");
+    //[ |  ]   [        |                  ]
+    //  |               lay phan ben tren
+    // thay ten de cho do dai
+    let ctx = tivi.getContext("2d");
+    let dino = {
+        x: 50,
+        y: 180,
+        width: 30,
+        height: 40,
+        speed: 0,
+        gravity: 0.6,
+        color: "green"
+    };
+    let wall = {
+        x: 700,
+        y: 190,
+        width: 20,
+        height: 30
+    };
+    let gameRunning = false;
+    let score = 0;
+    function bat_dau() {
+        if (gameRunning) return;
+        gameRunning = true;
+        gameLoop();
+    }
+    function gameLoop() {
+        if (!gameRunning) return;
+        ctx.clearRect(0, 0, 700, 400);
+        drawDino();
+        drawWall();
+        updateDino();
+        updateWall();
+        collision();
+        if (gameRunning) {
+            requestAnimationFrame(gameLoop);
+        }
+    }
+    function drawDino() {
+        ctx.fillStyle = dino.color;
+        ctx.fillRect(
+            dino.x,
+            dino.y,
+            dino.width,
+            dino.height
+        );
+    }
+    function drawWall() {
+        ctx.fillStyle = "red";
+        ctx.fillRect(
+            wall.x,
+            wall.y,
+            wall.width,
+            wall.height
+        );
+    }
+    function updateDino() {
+        dino.speed += dino.gravity;
+        dino.y += dino.speed;
+        if (dino.y > 180) {
+            dino.y = 180;
+            dino.speed = 0;
+        }
+    }
+    function updateWall() {
+        wall.x -= 5;
+        if (wall.x < -20) {
+            wall.x = 700;
+            score++;
+            document.getElementById("score").innerText = score;
+        }
+    }
+    function collision() {
+        if (
+            dino.x < wall.x + wall.width &&
+            dino.x + dino.width > wall.x &&
+            dino.y < wall.y + wall.height &&
+            dino.y + dino.height > wall.y
+        ) {
+            gameRunning = false;
+            alert("points: " + score);
+        }
+    }
+    function nhay() {
+        if (dino.y >= 180 && gameRunning) {
+            dino.speed = -12;
+        }
+    }
+</script>
+<!--
+danh dau=shift+huomg
+sao chep=ctrl+c
+     dan=ctrl v
+quay lai=ctrl+z
+ lap lai=ctrl+y
+-->
